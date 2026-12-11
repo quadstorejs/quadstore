@@ -43,7 +43,7 @@
   },
   "devDependencies": {
     "@types/chai": "^5.2.3",
-    "@types/node": "^26.6.6",
+    "@types/node": "^26.6.12",
     "chai": "^6.3.0",
     "classic-level": "^3.0.0",
     "memory-level": "^3.1.0",
@@ -53,7 +53,7 @@
   "dependencies": {
     "@rdfjs/types": "^2.0.1",
     "abstract-level": "^3.1.1",
-    "asynciterator": "^3.10.0",
+    "asynciterator": "^3.12.0",
     "js-sorted-set": "^0.7.0"
   },
   "author": "Jacopo Scazzosi <jacopo@scazzosi.com>",
