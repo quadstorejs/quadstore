@@ -34,6 +34,7 @@ runtimes (browsers, Node.js, Deno, Bun, ...) written in TypeScript.
         - [opts.dataFactory](#optsdatafactory)
         - [opts.indexes](#optsindexes)
         - [opts.prefixes](#optsprefixes)
+        - [opts.approximateSizeScanLimit](#optsapproximatesizescanlimit)
     - [Access to the backend](#access-to-the-backend)
     - [Quadstore.prototype.open()](#quadstoreprototypeopen)
     - [Quadstore.prototype.close()](#quadstoreprototypeclose)
@@ -303,6 +304,28 @@ opts.prefixes = {
 ```
 
 This will replace the IRI `http://example.com/a` with `ex:a` in storage.
+
+##### opts.approximateSizeScanLimit
+
+Query engines such as [Comunica][c1] rely on `countQuads()` and
+`getApproximateSize()` to estimate how many quads match each pattern of a
+query, which in turn drives the order in which patterns are joined.
+
+Backends that offer an `approximateSize()` method, such as `classic-level`,
+provide these estimates natively. For all other backends, such as
+`memory-level` and `browser-level`, `quadstore` counts the matching keys
+instead, stopping once it reaches the number set by the
+`approximateSizeScanLimit` option (default: `10000`). Patterns matching fewer
+quads than the limit get an exact count; all others are reported as matching
+as many quads as the limit.
+
+Higher values let query engines tell large patterns apart at the cost of
+slower estimates. The value must be a positive integer or `Infinity`, the
+latter resulting in exact counts.
+
+```js
+const store = new Quadstore({ backend, dataFactory, approximateSizeScanLimit: 50_000 });
+```
 
 ### Access to the backend
 

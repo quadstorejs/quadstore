@@ -55,7 +55,7 @@ import {
 import { consumeOneByOne } from './utils/consumeonebyone.js';
 import { consumeInBatches } from './utils/consumeinbatches.js';
 import { uid } from './utils/uid.js';
-import { getApproximateSize, getStream } from './get/index.js';
+import { APPROXIMATE_SIZE_SCAN_LIMIT, getApproximateSize, getStream } from './get/index.js';
 import { Scope } from './scope/index.js';
 import {twoStepsQuadWriter} from './serialization/quads.js';
 import { ErrorIterator } from './utils/erroriterator.js';
@@ -71,6 +71,8 @@ export class Quadstore implements Store {
 
   readonly dataFactory: DataFactory;
 
+  readonly approximateSizeScanLimit: number;
+
   constructor(opts: StoreOpts) {
     ensureAbstractLevel(opts.backend, '"opts.backend"');
     this.dataFactory = opts.dataFactory;
@@ -83,6 +85,11 @@ export class Quadstore implements Store {
       expandTerm: term => term,
       compactIri: iri => iri,
     };
+    const scanLimit = opts.approximateSizeScanLimit ?? APPROXIMATE_SIZE_SCAN_LIMIT;
+    if (typeof scanLimit !== 'number' || !(scanLimit >= 1) || (!Number.isInteger(scanLimit) && scanLimit !== Infinity)) {
+      throw new Error('"opts.approximateSizeScanLimit" must be a positive integer or Infinity');
+    }
+    this.approximateSizeScanLimit = scanLimit;
   }
 
   protected ensureReady() {

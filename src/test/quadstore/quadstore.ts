@@ -1,6 +1,7 @@
 import { runSerializationTests } from './serialization.js';
 import { runPrewriteTests } from './prewrite.js';
 import { runGetTests } from './get.js';
+import { runCountTests } from './count.js';
 import { runDelTests } from './del.js';
 import { runRemoveTests } from './remove.js';
 import { runImportTests } from './import.js';
@@ -17,6 +18,7 @@ import { QuadstoreContextProvider } from '../utils/context';
 
 export const runQuadstoreTests = async (t: TestContext, qcp: QuadstoreContextProvider) => {
   await runGetTests(t, qcp);
+  await runCountTests(t, qcp);
   await runDelTests(t, qcp);
   await runPutTests(t, qcp);
   await runScopeTests(t, qcp);

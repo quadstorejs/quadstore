@@ -113,6 +113,7 @@ export interface StoreOpts {
   prefixes?: Prefixes,
   indexes?: TermName[][],
   dataFactory: DataFactory,
+  approximateSizeScanLimit?: number,
 }
 
 export interface IndexQuery {

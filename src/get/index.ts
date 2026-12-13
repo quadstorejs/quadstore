@@ -122,16 +122,65 @@ interface AbstractLevelWithApproxSize extends AbstractLevel<any,  any, any> {
   approximateSize: (start: string, end: string) => Promise<number>;
 }
 
-export const getApproximateSize = async (store: Quadstore, pattern: Pattern, opts: GetOpts): Promise<ApproximateSizeResult> => {
-  if (!(store.db as AbstractLevelWithApproxSize).approximateSize) {
-    return { type: ResultType.APPROXIMATE_SIZE, approximateSize: Infinity };
+/**
+ * Default maximum number of keys that `getApproximateSize()` scans when the
+ * backend does not offer an `approximateSize()` method of its own. Patterns
+ * matching fewer keys than this get an exact count; all others are reported
+ * as having this many matches. Configurable per store through the
+ * `approximateSizeScanLimit` constructor option.
+ */
+export const APPROXIMATE_SIZE_SCAN_LIMIT = 10_000;
+
+const KEYS_SCAN_BATCH_SIZE = 1_000;
+
+/**
+ * Counts the keys within the range of the given level query, stopping once
+ * `max` keys have been counted.
+ */
+const countKeysUpTo = async (store: Quadstore, level: AbstractIteratorOptions<any, any>, max: number): Promise<number> => {
+  // Keys are only counted, never read, so we ask for them in the format the
+  // backend stores them in (e.g. `buffer` for memory-level's default store
+  // encoding), sparing the backend from decoding each key into a string.
+  // Range bounds are still given as strings and get encoded to that format
+  // as UTF-8, matching how quadstore writes keys. We don't use an iterator
+  // with both `keys` and `values` set to `false`: abstract-level does not
+  // define what such an iterator yields, and classic-level yields nothing.
+  const keyEncoding = store.db.keyEncoding('utf8').format;
+  const iterator = store.db.keys({ ...level, keyEncoding, limit: max });
+  let count = 0;
+  try {
+    let batch: any[];
+    do {
+      batch = await iterator.nextv(Math.min(KEYS_SCAN_BATCH_SIZE, max - count));
+      count += batch.length;
+    } while (batch.length > 0 && count < max);
+  } finally {
+    await iterator.close();
   }
+  return count;
+};
+
+export const getApproximateSize = async (store: Quadstore, pattern: Pattern, opts: GetOpts): Promise<ApproximateSizeResult> => {
   const { indexes, prefixes } = store;
   const levelQuery = getLevelQuery(pattern, indexes, prefixes, opts);
   if (levelQuery === null) {
     throw new Error(`No index compatible with pattern ${JSON.stringify(pattern)} and options ${JSON.stringify(opts)}`);
   }
   const { level } = levelQuery;
+  if (!(store.db as AbstractLevelWithApproxSize).approximateSize) {
+    // Backends such as memory-level and browser-level cannot estimate the
+    // size of a range. Rather than reporting every pattern as infinitely
+    // large, which leaves query engines unable to tell selective patterns
+    // from unselective ones, count matching keys up to a fixed limit.
+    const { approximateSizeScanLimit } = store;
+    const max = typeof opts.limit === 'number'
+      ? Math.min(opts.limit, approximateSizeScanLimit)
+      : approximateSizeScanLimit;
+    return {
+      type: ResultType.APPROXIMATE_SIZE,
+      approximateSize: await countKeysUpTo(store, level, max),
+    };
+  }
   const start = level.gte || level.gt;
   const end = level.lte || level.lt;
   const approximateSize = await (store.db as AbstractLevelWithApproxSize).approximateSize(start, end);
