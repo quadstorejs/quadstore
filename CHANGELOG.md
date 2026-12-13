@@ -1,6 +1,23 @@
 
 # CHANGELOG
 
+## 16.0.2
+
+- *[fix]* `countQuads()` and `getApproximateSize()` no longer return
+  `Infinity` for every pattern on backends that lack an `approximateSize()`
+  method, such as `memory-level` and `browser-level`. They now count the
+  matching keys up to a limit, so that query engines such as Comunica can tell
+  selective patterns from unselective ones and pick better join orders.
+  Patterns matching fewer quads than the limit get an exact count, `0`
+  included. Backends with `approximateSize()`, such as `classic-level`, are
+  unaffected.
+- *[new]* added the `approximateSizeScanLimit` constructor option (default
+  `10000`), which sets the limit above. It must be a positive integer, or
+  `Infinity` for exact counts.
+- *[fix]* on backends without `approximateSize()`, `countQuads()` and
+  `getApproximateSize()` now throw for patterns that no index supports, as
+  they already did on other backends, instead of returning `Infinity`.
+
 ## 16.0.0
 
 Version 16.0.0 mostly focuses on breaking changes related to improving the
