@@ -35,6 +35,7 @@ runtimes (browsers, Node.js, Deno, Bun, ...) written in TypeScript.
         - [opts.indexes](#optsindexes)
         - [opts.prefixes](#optsprefixes)
         - [opts.approximateSizeScanLimit](#optsapproximatesizescanlimit)
+        - [opts.approximateSizeSampleSize and related options](#optsapproximatesizesamplesize-and-related-options)
     - [Access to the backend](#access-to-the-backend)
     - [Quadstore.prototype.open()](#quadstoreprototypeopen)
     - [Quadstore.prototype.close()](#quadstoreprototypeclose)
@@ -309,15 +310,19 @@ This will replace the IRI `http://example.com/a` with `ex:a` in storage.
 
 Query engines such as [Comunica][c1] rely on `countQuads()` and
 `getApproximateSize()` to estimate how many quads match each pattern of a
-query, which in turn drives the order in which patterns are joined.
+query, which drives both the order in which patterns are joined and the type
+of join used.
 
-Backends that offer an `approximateSize()` method, such as `classic-level`,
-provide these estimates natively. For all other backends, such as
-`memory-level` and `browser-level`, `quadstore` counts the matching keys
-instead, stopping once it reaches the number set by the
-`approximateSizeScanLimit` option (default: `10000`). Patterns matching fewer
-quads than the limit get an exact count; all others are reported as matching
-as many quads as the limit.
+`quadstore` counts matching keys exactly when it can do so cheaply, and
+estimates otherwise. Backends that offer an `approximateSize()` method, such as
+`classic-level`, let `quadstore` estimate the size of large ranges (see
+[below](#optsapproximatesizesamplesize-and-related-options)). For all other
+backends, such as `memory-level` and `browser-level`, and for ranges that such
+a method cannot see (e.g. data still in LevelDB's memtable), `quadstore`
+counts the matching keys instead, stopping once it reaches the number set by
+the `approximateSizeScanLimit` option (default: `10000`). Patterns matching
+fewer quads than the limit get an exact count; all others are reported as
+matching as many quads as the limit.
 
 Higher values let query engines tell large patterns apart at the cost of
 slower estimates. The value must be a positive integer or `Infinity`, the
@@ -325,6 +330,31 @@ latter resulting in exact counts.
 
 ```js
 const store = new Quadstore({ backend, dataFactory, approximateSizeScanLimit: 50_000 });
+```
+
+##### opts.approximateSizeSampleSize and related options
+
+On backends that offer an `approximateSize()` method, `countQuads()` and
+`getApproximateSize()` work as follows:
+
+- ranges of fewer than `approximateSizeSampleSize` keys (default: `1000`) get
+  an exact count, `0` included;
+- larger ranges are estimated by reading their first
+  `approximateSizeSampleSize` keys and scaling that count by the ratio between
+  the size on disk of the whole range and that of the part that was read.
+  Since both sizes depend on the length of the range's keys, the estimate does
+  not;
+- ranges whose size on disk exceeds `approximateSizeSampleSize` times
+  `approximateSizeMaxKeyBytes` (default: `512`, an upper bound on the size of
+  a key) must hold more than `approximateSizeSampleSize` keys, and are
+  estimated in the same way from their first `approximateSizeShortSampleSize`
+  keys (default: `100`) instead.
+
+Lower values make estimates cheaper but less accurate. All three options must
+be positive integers.
+
+```js
+const store = new Quadstore({ backend, dataFactory, approximateSizeSampleSize: 2_000 });
 ```
 
 ### Access to the backend
