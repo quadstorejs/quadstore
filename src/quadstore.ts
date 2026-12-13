@@ -51,6 +51,7 @@ import {
   separator,
   levelPutOpts,
   levelDelOpts, emptyValue,
+  DEFAULT_STREAM_BATCH_SIZE,
 } from './utils/constants.js';
 import { consumeOneByOne } from './utils/consumeonebyone.js';
 import { consumeInBatches } from './utils/consumeinbatches.js';
@@ -315,7 +316,7 @@ export class Quadstore implements Store {
 
   async putStream(source: StreamLike<Quad>, opts: PutStreamOpts = emptyObject): Promise<VoidResult> {
     this.ensureReady();
-    const batchSize = opts.batchSize || 1;
+    const batchSize = opts.batchSize || DEFAULT_STREAM_BATCH_SIZE;
     if (batchSize === 1) {
       await consumeOneByOne<Quad>(source, quad => this.put(quad, opts));
     } else {
@@ -326,7 +327,7 @@ export class Quadstore implements Store {
 
   async delStream(source: StreamLike<Quad>, opts: DelStreamOpts = emptyObject): Promise<VoidResult> {
     this.ensureReady();
-    const batchSize = opts.batchSize || 1;
+    const batchSize = opts.batchSize || DEFAULT_STREAM_BATCH_SIZE;
     if (batchSize === 1) {
       await consumeOneByOne<Quad>(source, quad => this.del(quad));
     } else {

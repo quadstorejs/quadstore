@@ -575,6 +575,9 @@ properties:
   [`loadScope()`](#quadstoreprototypeloadscope). If set, blank node labels will
   be changed to prevent blank node collisions. See
   [Blank nodes and quad scoping](#blank-nodes-and-quad-scoping).
+- `opts.batchSize`: the number of quads written to the backend in each
+  batch. Defaults to `100`. Larger batches make for faster imports at the
+  cost of memory.
 
 ### Quadstore.prototype.delStream()
 
@@ -583,6 +586,12 @@ await store.delStream(readableStream);
 ```
 
 Deletes all quads coming through the specified `stream.Readable` from the store.
+
+This method also accepts an optional `opts` parameter with the following
+properties:
+
+- `opts.batchSize`: the number of quads deleted from the backend in each
+  batch. Defaults to `100`.
 
 ### Quadstore.prototype.match()
 

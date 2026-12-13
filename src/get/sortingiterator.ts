@@ -1,11 +1,11 @@
-
-// @ts-ignore
-import SortedSet from 'js-sorted-set';
 import { AsyncIterator } from 'asynciterator';
 
 /**
  * Buffers all items emitted from `source` and sorts them according to
- * `compare`.
+ * `compare`. Items are collected into an array and sorted once the source
+ * ends, which is considerably faster than keeping them sorted as they arrive.
+ * As the sort is stable, items that compare as equal are emitted in the order
+ * in which the source emitted them.
  */
 export class SortingIterator<In, Int, Out> extends AsyncIterator<Out> {
 
@@ -25,10 +25,11 @@ export class SortingIterator<In, Int, Out> extends AsyncIterator<Out> {
 
     super();
 
-    let iterator: any;
+    let sorted: (Int | undefined)[] | null = null;
+    let index = 0;
 
     const startBuffering = () => {
-      const set = new SortedSet({ comparator: compare });
+      const buffer: Int[] = [];
       const cleanup = () => {
         source.removeListener('data', onData);
         source.removeListener('error', onError);
@@ -36,7 +37,7 @@ export class SortingIterator<In, Int, Out> extends AsyncIterator<Out> {
         source.destroy();
       };
       const onData = (item: In) => {
-        set.insert(digest(item));
+        buffer.push(digest(item));
       };
       const onError = (err: Error) => {
         cleanup();
@@ -44,7 +45,7 @@ export class SortingIterator<In, Int, Out> extends AsyncIterator<Out> {
       };
       const onEnd = () => {
         cleanup();
-        iterator = set.beginIterator();
+        sorted = buffer.sort(compare);
         this.readable = true;
       };
       source.on('data', onData);
@@ -53,13 +54,16 @@ export class SortingIterator<In, Int, Out> extends AsyncIterator<Out> {
     };
 
     this.read = (): Out | null => {
-      if (iterator) {
-        const value = iterator.value();
-        if (value === null) {
+      if (sorted !== null) {
+        if (index >= sorted.length) {
           this.close();
           return null;
         }
-        iterator = iterator.next();
+        const value = sorted[index] as Int;
+        // Release each item as it is emitted so that it can be collected
+        // while the rest of the buffer is still being consumed.
+        sorted[index] = undefined;
+        index += 1;
         return emit(value);
       }
       this.readable = false;

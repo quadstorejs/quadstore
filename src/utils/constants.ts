@@ -33,3 +33,11 @@ export const levelDelOpts: AbstractChainedBatchDelOptions<any, any> = {
 };
 
 export const emptyValue = new Uint8Array(0);
+
+/**
+ * Default number of quads written per batch by `putStream()` and
+ * `delStream()` (and, through them, by `import()`, `remove()`,
+ * `removeMatches()` and `deleteGraph()`). Writing one batch per quad costs a
+ * full backend write (e.g. a LevelDB write-ahead log append) per quad.
+ */
+export const DEFAULT_STREAM_BATCH_SIZE = 100;
