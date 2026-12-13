@@ -28,6 +28,8 @@
     "clean": "rm -rf dist",
     "watch": "npm run clean && tsc --watch",
     "test": "node --test dist/test/main.js",
+    "test:bun": "bun test ./dist/test/main.js",
+    "test:deno": "deno test -A --import-map=src/test/deno-import-map.json dist/test/main.js",
     "build": "npm run clean && tsc -p tsconfig.json",
     "publish:alpha": "npm run build && npm publish --tag alpha",
     "publish:beta": "npm run build && npm publish --tag beta"

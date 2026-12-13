@@ -1,7 +1,7 @@
 
-import os from 'os';
-import fs from 'fs/promises';
-import path from 'path';
+import os from 'node:os';
+import fs from 'node:fs/promises';
+import path from 'node:path';
 import { ClassicLevel } from 'classic-level';
 import { uid } from '../../utils/uid.js';
 import { QuadstoreContext, QuadstoreContextProvider } from '../utils/context.js';
