@@ -12,22 +12,22 @@ test('Other', async (t) => {
 
 test('Quadstore', async (t) => {
 
-  test('Using a MemoryLevel backend', async (t) => {
+  await t.test('Using a MemoryLevel backend', async (t) => {
     const qcp = new MemoryLevelContextProvider();
     await runQuadstoreTests(t, qcp);
   });
 
-  test('Using a MemoryLevel backend with custom prefixes', async (t) => {
+  await t.test('Using a MemoryLevel backend with custom prefixes', async (t) => {
     const qcp = new MemoryLevelContextProvider(prefixes);
     await runQuadstoreTests(t, qcp);
   });
 
-  test('Using a ClassicLevel backend', async (t) => {
+  await t.test('Using a ClassicLevel backend', async (t) => {
     const qcp = new ClassicLevelContextProvider();
     await runQuadstoreTests(t, qcp);
   });
 
-  test('Using a ClassicLevel backend with custom prefixes', async (t) => {
+  await t.test('Using a ClassicLevel backend with custom prefixes', async (t) => {
     const qcp = new ClassicLevelContextProvider(prefixes);
     await runQuadstoreTests(t, qcp);
   });

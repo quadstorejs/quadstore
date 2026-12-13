@@ -28,12 +28,14 @@ interface SortableQuad extends Quad {
   [SORTING_KEY]: string;
 }
 
-const compareSortableQuadsReverse = (left: SortableQuad, right: SortableQuad) => {
-  return left[SORTING_KEY] > right[SORTING_KEY] ? -1 : 1;
+const compareSortableQuads = (left: SortableQuad, right: SortableQuad) => {
+  const l = left[SORTING_KEY];
+  const r = right[SORTING_KEY];
+  return l < r ? -1 : (l > r ? 1 : 0);
 };
 
-const compareSortableQuads = (left: SortableQuad, right: SortableQuad) => {
-  return left[SORTING_KEY] > right[SORTING_KEY] ? 1 : -1;
+const compareSortableQuadsReverse = (left: SortableQuad, right: SortableQuad) => {
+  return compareSortableQuads(right, left);
 };
 
 const emitSortableQuad = (item: SortableQuad): Quad => item;

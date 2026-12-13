@@ -1,6 +1,23 @@
 
 # CHANGELOG
 
+## Unreleased
+
+- *[new]* `putStream()` and `delStream()` now write 100 quads per batch by
+  default, rather than one, unless `opts.batchSize` says otherwise. This also
+  applies to `import()`, `remove()`, `removeMatches()` and `deleteGraph()`,
+  which go through them. With `classic-level` these methods are 2.5-3.5x
+  faster on Node.js, Bun and Deno.
+- *[internal]* results that need sorting because no index matches the
+  requested order are now sorted in a single pass once buffered, rather than
+  kept sorted as they arrive, making such queries 1.06-1.4x faster. Quads with
+  equal sort keys are now returned in index order. `js-sorted-set` is no
+  longer a dependency.
+- *[docs]* documented the `batchSize` option of `putStream()` and
+  `delStream()`.
+- *[internal]* the test suite now also runs on Bun and Deno, via the new
+  `test:bun` and `test:deno` npm scripts.
+
 ## 16.0.2
 
 - *[fix]* `countQuads()` and `getApproximateSize()` no longer return
