@@ -1,7 +1,7 @@
 
 # CHANGELOG
 
-## Unreleased
+## 16.0.3
 
 - *[fix]* on backends with an `approximateSize()` method, such as
   `classic-level`, `countQuads()` and `getApproximateSize()` now return a
