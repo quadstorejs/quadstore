@@ -114,6 +114,9 @@ export interface StoreOpts {
   indexes?: TermName[][],
   dataFactory: DataFactory,
   approximateSizeScanLimit?: number,
+  approximateSizeSampleSize?: number,
+  approximateSizeShortSampleSize?: number,
+  approximateSizeMaxKeyBytes?: number,
 }
 
 export interface IndexQuery {
@@ -171,11 +174,15 @@ export type TermWriter<T extends Term, E extends 'T' | 'F'> = E extends 'T'
   ;
 
 export interface StreamLike<T = any> extends EventEmitter {
-  read(): T | null; 
+  read(): T | null;
   destroy?: () => void;
   readable?: boolean;
   on(event: 'readable', listener: () => void): this;
   on(event: 'end', listener: () => void): this;
   on(event: 'error', listener: (error: Error) => void): this;
   on(event: 'data', listener: (item: T) => void): this;
+}
+
+export interface AbstractLevelWithApproximateSize<A, B, C> extends AbstractLevel<A,  B, C> {
+  approximateSize: (start: any, end: any, options?: { keyEncoding?: string }) => Promise<number>;
 }

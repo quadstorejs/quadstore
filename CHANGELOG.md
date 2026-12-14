@@ -3,6 +3,21 @@
 
 ## Unreleased
 
+- *[fix]* on backends with an `approximateSize()` method, such as
+  `classic-level`, `countQuads()` and `getApproximateSize()` now return a
+  number of quads rather than LevelDB's estimate of the range's size on disk
+  in bytes. Ranges of fewer than 1000 keys get an exact count, `0` included,
+  even when smaller than one LevelDB block or still in the memtable; larger
+  ranges are estimated by calibrating the size on disk of the range against
+  that of its first keys. On WatDiv (scale 10), estimates went from a median
+  error of 17x (up to 179x) to 1.0x (up to 1.4x), and Comunica picks join
+  types and orders accordingly: the geometric mean of query times dropped
+  from 24.9 to 14.8 ms, with some queries up to 12x faster.
+- *[new]* `getApproximateSize()` now honours `opts.limit` on every backend.
+- *[new]* added the `approximateSizeSampleSize` (default `1000`),
+  `approximateSizeShortSampleSize` (default `100`) and
+  `approximateSizeMaxKeyBytes` (default `512`) constructor options, which tune
+  the estimates above.
 - *[new]* `putStream()` and `delStream()` now write 100 quads per batch by
   default, rather than one, unless `opts.batchSize` says otherwise. This also
   applies to `import()`, `remove()`, `removeMatches()` and `deleteGraph()`,

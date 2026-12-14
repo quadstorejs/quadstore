@@ -1,7 +1,7 @@
 
 import type { EventEmitter } from 'events';
 import type { AbstractLevel } from 'abstract-level';
-import type { TermName, StreamLike } from '../types/index.js';
+import type { TermName, StreamLike, AbstractLevelWithApproximateSize } from '../types/index.js';
 
 export const isObject = (o: any): boolean => {
   return typeof(o) === 'object' && o !== null;
@@ -18,6 +18,10 @@ export const ensureAbstractLevel = (o: any, key: string) => {
   if (!isAbstractLevel(o)) {
     throw new Error(`${key} is not an AbstractLevel instance`);
   }
+};
+
+export const isAbstractLevelWithApproximateSize = (v: any): v is AbstractLevelWithApproximateSize<any, any, any> => {
+  return isAbstractLevel(v) && typeof (v as any).approximateSize === 'function';
 };
 
 export const streamToArray = <T>(source: StreamLike<T>): Promise<T[]> => {

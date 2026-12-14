@@ -56,10 +56,24 @@ import {
 import { consumeOneByOne } from './utils/consumeonebyone.js';
 import { consumeInBatches } from './utils/consumeinbatches.js';
 import { uid } from './utils/uid.js';
-import { APPROXIMATE_SIZE_SCAN_LIMIT, getApproximateSize, getStream } from './get/index.js';
+import { getStream } from './get/index.js';
+import { getApproximateSize } from './get/approximatesize.js';
+import {
+  APPROXIMATE_SIZE_MAX_KEY_BYTES,
+  APPROXIMATE_SIZE_SAMPLE_SIZE,
+  APPROXIMATE_SIZE_SCAN_LIMIT,
+  APPROXIMATE_SIZE_SHORT_SAMPLE_SIZE,
+} from './get/approximatesize.js';
 import { Scope } from './scope/index.js';
 import {twoStepsQuadWriter} from './serialization/quads.js';
 import { ErrorIterator } from './utils/erroriterator.js';
+
+const ensurePositiveInteger = (value: unknown, name: string): number => {
+  if (typeof value !== 'number' || !Number.isInteger(value) || value < 1) {
+    throw new Error(`${name} must be a positive integer`);
+  }
+  return value;
+};
 
 export class Quadstore implements Store {
 
@@ -73,6 +87,9 @@ export class Quadstore implements Store {
   readonly dataFactory: DataFactory;
 
   readonly approximateSizeScanLimit: number;
+  readonly approximateSizeSampleSize: number;
+  readonly approximateSizeShortSampleSize: number;
+  readonly approximateSizeMaxKeyBytes: number;
 
   constructor(opts: StoreOpts) {
     ensureAbstractLevel(opts.backend, '"opts.backend"');
@@ -91,6 +108,9 @@ export class Quadstore implements Store {
       throw new Error('"opts.approximateSizeScanLimit" must be a positive integer or Infinity');
     }
     this.approximateSizeScanLimit = scanLimit;
+    this.approximateSizeSampleSize = ensurePositiveInteger(opts.approximateSizeSampleSize ?? APPROXIMATE_SIZE_SAMPLE_SIZE, '"opts.approximateSizeSampleSize"');
+    this.approximateSizeShortSampleSize = ensurePositiveInteger(opts.approximateSizeShortSampleSize ?? APPROXIMATE_SIZE_SHORT_SAMPLE_SIZE, '"opts.approximateSizeShortSampleSize"');
+    this.approximateSizeMaxKeyBytes = ensurePositiveInteger(opts.approximateSizeMaxKeyBytes ?? APPROXIMATE_SIZE_MAX_KEY_BYTES, '"opts.approximateSizeMaxKeyBytes"');
   }
 
   protected ensureReady() {
